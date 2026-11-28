@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 💬 Community Discord
+    url: https://discord.gg/jqUDqRt8
+    about: Questions, ideas, and chatting with the community — the fastest way to reach us.
+  - name: 🗣️ GitHub Discussions
+    url: https://github.com/Edualnog/medusa-clip/discussions
+    about: Open questions and ideas worth keeping on record.
+  - name: 💛 Support the project
+    url: https://github.com/sponsors/Edualnog
+    about: The app is free. Support via GitHub Sponsors is always optional.

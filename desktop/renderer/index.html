@@ -1,0 +1,569 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: zclip:; media-src 'self' zclip: blob:;"
+  />
+  <title>Medusa Clip</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell hidden" id="appShell">
+    <aside class="sidebar">
+      <div class="brand-block">
+        <img class="logo" src="logo.png" alt="" />
+        <div>
+          <strong>MEDUSA</strong>
+          <span>CLIP</span>
+        </div>
+      </div>
+
+      <div class="local-pill">LOCAL PROCESSING</div>
+
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav active" data-view="inicio" type="button">
+          <span class="nav-index">01</span>
+          <span>HOME</span>
+        </button>
+        <button class="nav" data-view="biblioteca" type="button">
+          <span class="nav-index">02</span>
+          <span>LIBRARY</span>
+        </button>
+        <button class="nav" data-view="apis" type="button">
+          <span class="nav-index">03</span>
+          <span>API KEYS</span>
+        </button>
+        <button class="nav" data-view="conta" type="button">
+          <span class="nav-index">04</span>
+          <span>SETTINGS</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <span>MEDUSA CLIP</span>
+        <span class="foot-right">
+          <button id="appVersion" class="version-link" type="button" title="See what's new in this version" aria-label="What's new">V0.1.0</button>
+          <button id="ghLink" class="gh-link" type="button" title="View on GitHub" aria-label="View on GitHub">
+            <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"></path>
+            </svg>
+          </button>
+        </span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <span class="topbar-kicker">DESKTOP / <b id="topSectionCode">01</b></span>
+          <h1 id="topSectionTitle">HOME</h1>
+        </div>
+        <div class="topbar-status">
+          <span>LOCAL APP</span>
+          <strong id="appStatus">READY</strong>
+        </div>
+      </header>
+
+      <div id="updateBanner" class="update-banner hidden">
+        <span id="updateBannerText"></span>
+        <button id="updateBannerBtn" type="button"></button>
+      </div>
+
+      <div class="content">
+        <section id="view-inicio" class="view">
+          <div class="page-intro">
+            <div>
+              <span class="eyebrow">NEW PROJECT</span>
+              <h2>CREATE YOUR<br /><em>NEXT CLIPS.</em></h2>
+            </div>
+            <p>
+              Choose your gameplay, adjust the format, and let the engine find the
+              best moments without uploading your video to the cloud.
+            </p>
+          </div>
+
+          <div class="creation-grid">
+            <section class="panel composer" aria-labelledby="sourceTitle">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-index">01</span>
+                  <h3 id="sourceTitle">GAMEPLAY SOURCE</h3>
+                </div>
+                <span>FILE OR LINK</span>
+              </div>
+
+              <div class="tabs" role="tablist" aria-label="Source type">
+                <button class="tab active" data-mode="file" type="button" role="tab" aria-selected="true">
+                  CHOOSE FILE
+                </button>
+                <button class="tab" data-mode="link" type="button" role="tab" aria-selected="false">
+                  PASTE LINK
+                </button>
+              </div>
+
+              <button class="source-control" id="srcFile" type="button">
+                <span class="source-label">LOCAL VIDEO</span>
+                <span class="source-value placeholder" id="fileName">Select MP4, MOV, MKV, or WEBM</span>
+                <span class="source-action">BROWSE</span>
+              </button>
+
+              <div class="link-source-group hidden" id="srcLinkGroup">
+                <div class="source-control link-control" id="srcLink">
+                  <label class="source-label" for="linkInput">PUBLIC LINK</label>
+                  <input id="linkInput" type="url" placeholder="YouTube, Drive, or .mp4 file" />
+                  <button class="source-action" id="pasteLink" type="button">PASTE</button>
+                </div>
+
+                <article class="link-preview hidden" id="linkPreview" aria-live="polite">
+                  <div class="link-preview-media" id="linkPreviewMedia">
+                    <img id="linkPreviewImage" alt="" />
+                  </div>
+                  <div class="link-preview-copy">
+                    <span id="linkPreviewStatus">ANALYZING LINK</span>
+                    <strong id="linkPreviewTitle">Fetching video…</strong>
+                    <p id="linkPreviewAuthor"></p>
+                    <small id="linkPreviewUrl"></small>
+                  </div>
+                </article>
+              </div>
+
+              <div class="divider-label"><span>CLIP SETTINGS</span></div>
+
+              <div class="options-grid">
+                <label class="field field-wide">
+                  <span>LAYOUT</span>
+                  <select id="layout">
+                    <option value="facecam_top_gameplay_bottom">Facecam + gameplay (auto)</option>
+                    <option value="gameplay_blur">Action focus · full screen</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>DURATION</span>
+                  <select id="dur">
+                    <option value="60,180">Default · by type (up to 3min)</option>
+                    <option value="120,300">Long · full arc (up to 5min)</option>
+                    <option value="30,90">Short · punchy (up to 90s)</option>
+                  </select>
+                </label>
+                <label class="field range-field">
+                  <span>COUNT <b id="clipsN">3 CLIPS</b></span>
+                  <input id="clips" type="range" min="1" max="10" value="3" />
+                </label>
+                <label class="check-field">
+                  <input id="captions" type="checkbox" checked />
+                  <span>
+                    <strong>KARAOKE CAPTIONS</strong>
+                    <small>Active word highlighted</small>
+                  </span>
+                </label>
+                <label class="check-field">
+                  <input id="thumbnails" type="checkbox" checked />
+                  <span>
+                    <strong>THUMBNAIL (COVER)</strong>
+                    <small>9:16 cover with facecam + headline · free</small>
+                  </span>
+                </label>
+                <label class="check-field" id="thumbAiField">
+                  <input id="thumbAi" type="checkbox" />
+                  <span>
+                    <strong>GENERATE AI COVER</strong>
+                    <small>Gamer-style art (gpt-image) · extra cost · OpenAI only</small>
+                  </span>
+                </label>
+              </div>
+
+              <p class="local-note">THE FILE IS PROCESSED AND SAVED ON THIS COMPUTER.</p>
+            </section>
+
+            <aside class="panel summary-panel" aria-labelledby="summaryTitle">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-index">02</span>
+                  <h3 id="summaryTitle">SUMMARY</h3>
+                </div>
+                <span>BEFORE GENERATING</span>
+              </div>
+
+              <dl class="summary-list">
+                <div><dt>SOURCE</dt><dd id="summarySource">NOT SELECTED</dd></div>
+                <div><dt>LAYOUT</dt><dd id="summaryLayout">FACECAM + GAMEPLAY</dd></div>
+                <div><dt>DURATION</dt><dd id="summaryDuration">BY TYPE · UP TO 3MIN</dd></div>
+                <div><dt>OUTPUT</dt><dd id="summaryClips">3 CLIPS</dd></div>
+                <div><dt>CAPTIONS</dt><dd id="summaryCaptions">ENABLED</dd></div>
+                <div><dt>THUMBNAIL</dt><dd id="summaryThumbs">ENABLED</dd></div>
+              </dl>
+
+              <button class="generate-button" id="gen" type="button" disabled>
+                GENERATE CLIPS
+              </button>
+              <p class="key-helper" id="keyHelper">Connect your AI key in the API Keys tab.</p>
+            </aside>
+          </div>
+
+          <section class="panel progress-panel" id="prog" aria-live="polite">
+            <div class="progress-top">
+              <div>
+                <span id="pstate">PROCESSING</span>
+                <strong id="pstage">Starting…</strong>
+              </div>
+              <span id="ppct">0%</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+            <div id="result"></div>
+          </section>
+        </section>
+
+        <section id="view-biblioteca" class="view hidden">
+          <div class="page-intro page-intro-library">
+            <div>
+              <span class="eyebrow">LOCAL FILES</span>
+              <h2>YOUR<br /><em>LIBRARY.</em></h2>
+            </div>
+            <div class="page-actions">
+              <button class="secondary-button" id="refresh" type="button">REFRESH</button>
+              <button class="primary-button" id="openLib" type="button">OPEN FOLDER</button>
+            </div>
+          </div>
+
+          <div class="library-toolbar">
+            <span>GENERATED CLIPS</span>
+            <div class="library-toolbar-right">
+              <label class="sort-field">
+                <span>SORT</span>
+                <select id="libSort">
+                  <option value="date_desc">Newest first</option>
+                  <option value="date_asc">Oldest first</option>
+                  <option value="score_desc">Highest score</option>
+                </select>
+              </label>
+              <strong id="libCount">0 FILES</strong>
+            </div>
+          </div>
+          <div id="lib"></div>
+        </section>
+
+        <section id="view-apis" class="view hidden">
+          <div class="page-intro">
+            <div>
+              <span class="eyebrow">CONFIGURATION</span>
+              <h2>YOUR KEY.<br /><em>YOUR COST.</em></h2>
+            </div>
+            <p>
+              Choose your AI provider — <strong>OpenRouter</strong>,
+              <strong>OpenAI</strong>, or <strong>Anthropic</strong> — and connect YOUR
+              key. It stays saved on this device and talks directly to the provider.
+            </p>
+          </div>
+
+          <div class="key-layout">
+            <section class="panel key-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-index">01</span>
+                  <h3>AI PROVIDER</h3>
+                </div>
+                <span>PERSONAL KEY</span>
+              </div>
+
+              <label class="field">
+                <span>PROVIDER</span>
+                <select id="provider">
+                  <option value="openrouter">OPENROUTER · MULTI-MODEL</option>
+                  <option value="openai">OPENAI · GPT</option>
+                  <option value="anthropic">ANTHROPIC · CLAUDE</option>
+                </select>
+              </label>
+
+              <label class="field key-input-field">
+                <span>API KEY</span>
+                <div class="key-input-row">
+                  <input id="key" type="password" placeholder="sk-or-v1-..." autocomplete="off" />
+                  <button id="toggleKey" type="button">SHOW</button>
+                </div>
+              </label>
+              <div class="key-status" id="keyStatus">NO KEY VERIFIED</div>
+              <button class="primary-button full-button" id="saveKey" type="button">
+                SAVE AND VERIFY
+              </button>
+              <p class="panel-note" id="keyNote">VERIFICATION INCURS NO COST.</p>
+            </section>
+
+            <section class="panel cost-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-index">02</span>
+                  <h3>USAGE</h3>
+                </div>
+                <span>LOCAL HISTORY</span>
+              </div>
+              <div class="cost-metrics">
+                <div>
+                  <span>TOTAL SPENT</span>
+                  <strong id="costTotal">$0.0000</strong>
+                </div>
+                <div>
+                  <span>TOKENS USED</span>
+                  <strong id="costTokens">0</strong>
+                </div>
+              </div>
+              <p class="cost-copy">
+                You pay for the models directly on your chosen provider's account.
+                Medusa Clip adds no markup to that usage.
+              </p>
+            </section>
+
+            <section class="panel docs-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-index">03</span>
+                  <h3>DOCUMENTS</h3>
+                </div>
+                <span>LEGAL</span>
+              </div>
+              <div class="docs-links">
+                <button type="button" data-legal="terms">TERMS OF USE</button>
+                <button type="button" data-legal="privacy">PRIVACY POLICY</button>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section id="view-conta" class="view hidden">
+          <div class="page-intro">
+            <div>
+              <span class="eyebrow">YOUR SETTINGS</span>
+              <h2>SETTINGS<br /><em>&amp; DATA.</em></h2>
+            </div>
+            <p>No sign-up: everything stays on this device. Manage the data stored here.</p>
+          </div>
+
+          <div class="key-layout">
+            <section class="panel folder-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-index">01</span>
+                  <h3>CLIPS FOLDER</h3>
+                </div>
+                <span>WHERE CLIPS LIVE</span>
+              </div>
+              <div class="folder-row">
+                <span class="folder-path" id="cfgLibraryPath">—</span>
+                <div class="folder-actions">
+                  <button class="secondary-button" id="cfgOpenFolder" type="button">OPEN</button>
+                  <button class="primary-button" id="cfgChangeFolder" type="button">CHANGE</button>
+                </div>
+              </div>
+              <p class="panel-note">CLIPS ARE SAVED AND PROCESSED ON THIS COMPUTER. CHANGING DOES NOT MOVE EXISTING CLIPS.</p>
+            </section>
+
+            <section class="panel invite-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-index">02</span>
+                  <h3>INVITE FRIENDS</h3>
+                </div>
+                <span>SPREAD THE WORD</span>
+              </div>
+              <p class="cost-copy">
+                Enjoying Medusa Clip? Send it to your gaming friends. It's free and runs on
+                their PC — the more people use it, the better the app gets.
+              </p>
+              <p class="invite-message" id="inviteMessage"></p>
+              <div class="invite-actions">
+                <button type="button" class="primary-button" id="inviteCopyLink">COPY LINK</button>
+                <button type="button" class="secondary-button" data-invite="discord">DISCORD</button>
+                <button type="button" class="secondary-button" data-invite="whatsapp">WHATSAPP</button>
+                <button type="button" class="secondary-button" data-invite="x">X</button>
+                <button type="button" class="secondary-button" data-invite="email">EMAIL</button>
+              </div>
+              <p class="panel-note" id="inviteNote"></p>
+            </section>
+
+            <section class="panel danger-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-index">03</span>
+                  <h3>LOCAL DATA</h3>
+                </div>
+                <span>LGPD</span>
+              </div>
+              <p class="cost-copy">
+                Removes your AI key and preferences (including terms acceptance) from this
+                computer. <strong>Previously generated clips are not deleted.</strong>
+                You will need to reconfigure when reopening.
+              </p>
+              <button class="danger-button full-button" id="wipeData" type="button">
+                ERASE DATA FROM THIS DEVICE
+              </button>
+              <p class="panel-note" id="wipeNote"></p>
+            </section>
+
+            <section class="panel support-panel">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-index">04</span>
+                  <h3>SUPPORT &amp; COMMUNITY</h3>
+                </div>
+                <span>TALK TO US</span>
+              </div>
+              <p class="cost-copy">
+                Question, bug, or idea? Reach out on Discord or send an email. Medusa Clip
+                is in <strong>beta</strong> — your feedback shapes the app.
+              </p>
+              <div class="support-links">
+                <button type="button" class="support-link" data-ext="mailto:suporte@medusaclip.com">
+                  <span class="support-link-label">SUPPORT</span>
+                  <span class="support-link-value">suporte@medusaclip.com</span>
+                </button>
+                <button type="button" class="support-link" data-ext="https://discord.gg/jqUDqRt8">
+                  <span class="support-link-label">DISCORD</span>
+                  <span class="support-link-value">MEDUSA CLIP COMMUNITY</span>
+                </button>
+                <button type="button" class="support-link" data-ext="https://github.com/Edualnog/medusa-clip">
+                  <span class="support-link-label">GITHUB</span>
+                  <span class="support-link-value">CODE AND RELEASES</span>
+                </button>
+                <button type="button" class="support-link" id="openWhatsNew">
+                  <span class="support-link-label">WHAT'S NEW</span>
+                  <span class="support-link-value">WHAT CHANGED IN THIS VERSION</span>
+                </button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="onboarding hidden" id="onboarding">
+    <div class="onboarding-card">
+      <div class="onboarding-head">
+        <div class="auth-brand">
+          <img class="logo" src="logo.png" alt="" />
+          <div>
+            <strong>MEDUSA</strong>
+            <span>CLIP</span>
+          </div>
+        </div>
+        <ol class="ob-steps" aria-hidden="true">
+          <li class="active" data-dot="1"></li>
+          <li data-dot="2"></li>
+          <li data-dot="3"></li>
+        </ol>
+      </div>
+
+      <section class="ob-step" id="obStep1">
+        <span class="eyebrow">FIRST RUN</span>
+        <h2>WELCOME TO<br /><em>MEDUSA CLIP.</em></h2>
+        <p>
+          Everything runs on your computer: your gameplay is analyzed, cut, and rendered
+          locally — <strong>your videos are never uploaded to any cloud of ours</strong>.
+        </p>
+        <ul class="ob-list">
+          <li>To generate clips, the AI uses <strong>your own key</strong> (OpenRouter, OpenAI, or Anthropic); usage is billed directly by the provider.</li>
+          <li>Analysis sends the transcript and video frames to the AI provider you choose. Details in the Privacy Policy.</li>
+          <li><strong>No sign-up and no account</strong>: no login required. No servers of ours, no telemetry.</li>
+        </ul>
+        <div class="ob-actions">
+          <button class="primary-button" data-ob-next="2" type="button">GET STARTED →</button>
+        </div>
+      </section>
+
+      <section class="ob-step hidden" id="obStep2">
+        <span class="eyebrow">BEFORE USING</span>
+        <h2>AGREEMENTS.</h2>
+        <p>Read and accept to continue. You can review them anytime in the API Keys tab.</p>
+        <div class="ob-accepts">
+          <label class="check-field">
+            <input id="acTerms" type="checkbox" data-accept />
+            <span>
+              <strong>I HAVE READ AND ACCEPT THE TERMS OF USE</strong>
+              <small><button type="button" class="legal-link" data-legal="terms">read Terms</button></small>
+            </span>
+          </label>
+          <label class="check-field">
+            <input id="acPrivacy" type="checkbox" data-accept />
+            <span>
+              <strong>I HAVE READ AND ACCEPT THE PRIVACY POLICY</strong>
+              <small><button type="button" class="legal-link" data-legal="privacy">read Policy</button></small>
+            </span>
+          </label>
+          <label class="check-field">
+            <input id="acContent" type="checkbox" data-accept />
+            <span>
+              <strong>I HOLD THE RIGHTS TO THE CONTENT</strong>
+              <small>I declare that I am responsible for the videos I process.</small>
+            </span>
+          </label>
+          <label class="check-field">
+            <input id="acAge" type="checkbox" data-accept />
+            <span>
+              <strong>I AM 18 YEARS OR OLDER</strong>
+              <small>I confirm I am of legal age.</small>
+            </span>
+          </label>
+        </div>
+        <div class="ob-actions">
+          <button class="secondary-button" data-ob-back="1" type="button">BACK</button>
+          <button class="primary-button" id="obToStep3" data-ob-next="3" type="button" disabled>CONTINUE →</button>
+        </div>
+      </section>
+
+      <section class="ob-step hidden" id="obStep3">
+        <span class="eyebrow">ALMOST THERE</span>
+        <h2>CLIPS FOLDER.</h2>
+        <p>Choose where generated clips will be saved. You can change this later.</p>
+        <div class="ob-folder">
+          <span class="folder-path" id="obLibraryPath">—</span>
+          <div class="folder-actions">
+            <button class="secondary-button" id="obUseDefault" type="button">USE DEFAULT</button>
+            <button class="primary-button" id="obPickFolder" type="button">CHOOSE FOLDER</button>
+          </div>
+        </div>
+        <p class="panel-note" id="obFolderNote">On macOS, choosing a folder grants the app access to it.</p>
+        <div class="ob-actions">
+          <button class="secondary-button" data-ob-back="2" type="button">BACK</button>
+          <button class="primary-button" id="obFinish" type="button" disabled>FINISH</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="legal-modal hidden" id="legalModal" role="dialog" aria-modal="true" aria-labelledby="legalModalTitle">
+    <div class="legal-modal-card">
+      <div class="legal-modal-head">
+        <strong id="legalModalTitle">DOCUMENT</strong>
+        <button class="legal-close" id="legalClose" type="button" aria-label="Close">CLOSE</button>
+      </div>
+      <div class="legal-modal-body" id="legalModalBody"></div>
+    </div>
+  </div>
+
+  <div class="legal-modal hidden" id="whatsNewModal" role="dialog" aria-modal="true" aria-labelledby="whatsNewTitle">
+    <div class="legal-modal-card">
+      <div class="legal-modal-head">
+        <strong id="whatsNewTitle">WHAT'S NEW</strong>
+        <button class="legal-close" id="whatsNewClose" type="button" aria-label="Close">CLOSE</button>
+      </div>
+      <div class="legal-modal-body" id="whatsNewBody"></div>
+    </div>
+  </div>
+
+  <div class="clip-modal hidden" id="clipModal" role="dialog" aria-modal="true" aria-labelledby="clipModalTitle">
+    <div class="clip-modal-card">
+      <div class="clip-modal-head">
+        <strong id="clipModalTitle">CLIP</strong>
+        <button id="clipModalClose" type="button" aria-label="Close">CLOSE ✕</button>
+      </div>
+      <video id="clipPlayer" controls playsinline preload="metadata"></video>
+    </div>
+  </div>
+
+  <script src="legal.js"></script>
+  <script src="changelog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

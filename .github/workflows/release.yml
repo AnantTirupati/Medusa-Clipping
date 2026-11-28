@@ -1,0 +1,87 @@
+name: release
+
+# Builds native installers per platform and publishes ONE release in THIS same
+# repo (Edualnog/medusa-clip) — public open-source code.
+# Triggered when pushing a version tag (e.g.: git tag v0.1.7 && git push --tags).
+#
+# Race-proof design: `build` jobs do NOT publish — each uploads its
+# files as an artifact. The `release` job (after ALL builds) downloads everything and creates the
+# release all at once. This prevents one runner from publishing a partial release while
+# another is still uploading (a bug that used to leave releases without Windows).
+#
+# NO cross-compile: each artifact is built on its own OS/architecture.
+# No PAT: the release goes to THIS same repo via native GITHUB_TOKEN
+# (requires `permissions: contents: write` on the release job — already configured).
+on:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14      # Apple Silicon -> arm64
+          - os: windows-latest # x64
+          - os: ubuntu-latest  # x64 (AppImage x86_64)
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11" # ML stack (ctranslate2/faster-whisper) has wheels for 3.11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install desktop deps
+        working-directory: desktop
+        run: npm install
+
+      - name: Build installer (without publishing)
+        working-directory: desktop
+        shell: bash
+        env:
+          PYTHON: python # setup-python exposes 3.11 as `python`
+          PUBLISH: never # Do NOT publish here; the `release` job does it all at once
+        run: bash scripts/build_app.sh
+
+      - name: Upload artifacts (installer + updater feed)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.os }}
+          path: |
+            desktop/dist/*.dmg
+            desktop/dist/*.exe
+            desktop/dist/*.AppImage
+            desktop/dist/*.blockmap
+            desktop/dist/latest*.yml
+          if-no-files-found: error
+          retention-days: 2
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # GITHUB_TOKEN creates the release in this same repo
+    steps:
+      - name: Download all artifacts into one place
+        uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Publish single release (all assets at once)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" \
+            --repo Edualnog/medusa-clip \
+            --title "Medusa Clip ${GITHUB_REF_NAME}" \
+            --notes "Medusa Clip ${GITHUB_REF_NAME} installers (macOS Apple Silicon, Windows, Linux). Free app." \
+            --latest \
+            dist/*
